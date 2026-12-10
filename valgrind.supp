@@ -24,3 +24,16 @@
    fun:run_tests*
    ...
 }
+{
+   rust_compiler_leak_thread
+   Memcheck:Leak
+   match-leak-kinds: possible
+   fun:malloc
+   ...
+   fun:*Thread*new_current
+   ...
+   fun:*run_tests_console
+   ...
+   fun:*test_main_inner
+   ...
+}

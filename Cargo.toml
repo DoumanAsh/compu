@@ -1,6 +1,6 @@
 [package]
 name = "compu"
-version = "2.0.2"
+version = "2.0.3"
 authors = ["Douman <douman@gmx.se>"]
 edition = "2024"
 rust-version = "1.85.0"
@@ -16,6 +16,9 @@ include = [
     "README.md",
     "LICENSE",
 ]
+
+[dependencies]
+malloc-rust = "1.1"
 
 [dependencies.compu-brotli-sys]
 version = "1.2.1"

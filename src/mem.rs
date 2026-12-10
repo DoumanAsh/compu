@@ -2,53 +2,17 @@
 
 extern crate alloc;
 
-use alloc::alloc::Layout;
 pub use alloc::boxed::Box;
-use core::{marker, mem, ptr, ops};
+use core::{marker, ptr, ops};
 use core::ffi::{c_uint, c_void};
 
-//Linux & win 32 bit are 8
-#[cfg(not(any(target_os = "macos", all(windows, target_pointer_width = "64"))))]
-const MIN_ALIGN: usize = 8;
-//Mac and  win 64 bit are 16
-#[cfg(any(target_os = "macos", all(windows, target_pointer_width = "64")))]
-const MIN_ALIGN: usize = 16;
-
-const LAYOUT_OFFSET: usize = mem::size_of::<usize>();
+use malloc_rust::rust_malloc as compu_malloc;
+use malloc_rust::rust_free as compu_free;
 
 #[cold]
 #[inline(never)]
 fn unlikely_null() -> *mut c_void {
     ptr::null_mut()
-}
-
-#[inline]
-///`malloc` impl with Rust allocator
-pub unsafe extern "C" fn compu_malloc(size: usize) -> *mut c_void {
-    if let Ok(layout) = Layout::from_size_align(size + LAYOUT_OFFSET, MIN_ALIGN) {
-        unsafe {
-            let mem = alloc::alloc::alloc(layout);
-            if !mem.is_null() {
-                ptr::write(mem as *mut usize, size);
-                return mem.add(LAYOUT_OFFSET) as _;
-            }
-        }
-    }
-
-    unlikely_null()
-}
-
-#[inline]
-///`free` impl with Rust allocator
-pub unsafe extern "C" fn compu_free(mem: *mut c_void) {
-    if !mem.is_null() {
-        unsafe {
-            let mem = (mem as *mut u8).offset(-(LAYOUT_OFFSET as isize));
-            let size = ptr::read(mem as *const usize);
-            let layout = Layout::from_size_align_unchecked(size + LAYOUT_OFFSET, MIN_ALIGN);
-            alloc::alloc::dealloc(mem, layout);
-        }
-    }
 }
 
 #[allow(unused)]
