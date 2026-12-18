@@ -79,6 +79,14 @@ impl ZlibRust {
             &mut *(&mut self.inner as *mut _ as *mut _)
         }
     }
+
+    //z_stream has the same layout as InflateStreamPartiallyInit,
+    #[inline(always)]
+    fn as_mut_partially_init(&mut self) -> &mut sys::InflateStreamPartiallyInit<'_> {
+        unsafe {
+            &mut *(&mut self.inner as *mut _ as *mut _)
+        }
+    }
 }
 
 impl Decoder for ZlibRust {
@@ -121,7 +129,9 @@ impl Decoder for ZlibRust {
 impl Drop for ZlibRust {
     #[inline(always)]
     fn drop(&mut self) {
-        sys::end(self.as_mut());
+        let _ = sys::end(unsafe {
+            self.as_mut_partially_init().as_maybe_uninit()
+        });
     }
 }
 

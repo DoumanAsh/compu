@@ -80,6 +80,14 @@ impl ZlibRust {
             &mut *(&mut self.inner as *mut _ as *mut _)
         }
     }
+
+    //z_stream has the same layout as DeflateStreamPartiallyInit,
+    #[inline(always)]
+    fn as_mut_partially_init(&mut self) -> &mut sys::DeflateStreamPartiallyInit<'_> {
+        unsafe {
+            &mut *(&mut self.inner as *mut _ as *mut _)
+        }
+    }
 }
 
 impl Encoder for ZlibRust {
@@ -118,14 +126,16 @@ impl Encoder for ZlibRust {
 
     #[inline(always)]
     fn reset(&mut self) -> bool {
-        sys::reset(self.as_mut()) == sys::ReturnCode::Ok
+        sys::reset(self.as_mut_partially_init()) == sys::ReturnCode::Ok
     }
 }
 
 impl Drop for ZlibRust {
     #[inline(always)]
     fn drop(&mut self) {
-        let _ = sys::end(self.as_mut());
+        let _ = sys::end(unsafe {
+            self.as_mut_partially_init().as_maybe_uninit()
+        });
     }
 }
 

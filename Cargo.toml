@@ -1,6 +1,6 @@
 [package]
 name = "compu"
-version = "2.0.3"
+version = "2.0.4"
 authors = ["Douman <douman@gmx.se>"]
 edition = "2024"
 rust-version = "1.85.0"
@@ -36,7 +36,8 @@ optional = true
 default-features = false
 
 [dependencies.zlib-rs]
-version = "0.6"
+# >0.6.9 introduces breaking changes despite semver
+version = "0.6.10"
 optional = true
 default-features = false
 # https://github.com/trifectatechfoundation/zlib-rs/blob/ac6904a9f5d1a391a0401a94cc20be2f03e317e9/zlib-rs/src/lib.rs#L14
